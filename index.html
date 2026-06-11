@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Rooting Local · Partnering with Local Communities to Regenerate Watersheds</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400;1,500&family=Work+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=9" />
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" src="graphics.jsx"></script>
+  <script type="text/babel" src="pages/home.jsx"></script>
+  <script type="text/babel" src="pages/capital.jsx"></script>
+  <script type="text/babel" src="pages/phased.jsx"></script>
+  <script type="text/babel" src="pages/process.jsx"></script>
+  <script type="text/babel" src="pages/framework.jsx"></script>
+  <script type="text/babel" src="pages/tour.jsx"></script>
+  <script type="text/babel" src="pages/team.jsx"></script>
+  <script type="text/babel" src="pages/kids.jsx"></script>
+
+  <script type="text/babel">
+
+
+
+
+const { useState, useEffect } = React;
+
+const NAV = [
+{ id: "home", label: "Home" },
+{ id: "framework", label: "Framework" },
+{ id: "capital", label: "Capital Structures" },
+{ id: "phased", label: "Phased Process" },
+{ id: "process", label: "Bioregional Financing Facility" },
+{ id: "tour", label: "2026 Tour" },
+{ id: "team", label: "Team" },
+{ id: "kids", label: "% for Kids" }];
+
+
+function NavDropdown({ item, route, go }) {
+  const [open, setOpen] = useState(false);
+  const ids = item.group.map((g) => typeof g === "string" ? g : g.id).filter(Boolean);
+  const active = ids.includes(route);
+  return (
+    <div
+      className="nav-dropdown"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}>
+      <button
+        className={"nav-link nav-dropdown-trigger" + (active ? " active" : "")}
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}>
+        {item.label}<span className="nav-caret" aria-hidden="true">▾</span>
+      </button>
+      {open &&
+      <div className="nav-menu">
+          {item.group.map((g) => {
+          const entry = typeof g === "string" ? NAV.find((x) => x.id === g) : g;
+          if (entry.href) {
+            return (
+              <a
+                key={entry.label}
+                className="nav-menu-item"
+                href={entry.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setOpen(false)}>
+                {entry.label}
+              </a>);
+
+          }
+          return (
+            <button
+              key={entry.id}
+              className={"nav-menu-item" + (route === entry.id ? " active" : "")}
+              onClick={() => {go(entry.id);setOpen(false);}}>
+                {entry.label}
+              </button>);
+
+        })}
+        </div>}
+    </div>);
+
+}
+
+function App() {
+  const [route, setRoute] = useState(() => {
+    const h = (location.hash || "#home").replace("#", "");
+    return NAV.find((n) => n.id === h) ? h : "home";
+  });
+
+  const NAV_MENU = [
+  { id: "home", label: "Home" },
+  { label: "Program Overview", group: ["framework", "capital", "phased", "process"] },
+  { id: "kids", label: "% for Kids" },
+  { id: "tour", label: "2026 Tour" },
+  { label: "About", group: [
+    "team",
+    { label: "Savory Institute", href: "https://savory.global" },
+    { label: "Earth Regeneration Alliance", href: "https://earthregenerationalliance.com" }] }];
+
+  const go = (id) => {
+    setRoute(id);
+    location.hash = id;
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+
+  useEffect(() => {
+    const h = () => {
+      const id = (location.hash || "#home").replace("#", "");
+      if (NAV.find((n) => n.id === id)) setRoute(id);
+    };
+    window.addEventListener("hashchange", h);
+    return () => window.removeEventListener("hashchange", h);
+  }, []);
+
+  const Page = {
+    home: Home, capital: Capital, phased: Phased, process: Process,
+    framework: Framework, tour: Tour, team: Team, kids: Kids
+  }[route];
+
+  return (
+    <>
+        <div className="topbar">
+          <span>Fiscally sponsored by the <a href="https://savory.global" target="_blank" rel="noopener noreferrer">Savory Institute</a></span>
+          <a className="topbar-logo" href="https://savory.global" target="_blank" rel="noopener noreferrer" aria-label="Savory Institute">
+            <img src="assets/savory-logo.png" alt="Savory Institute" />
+          </a>
+        </div>
+        <nav className="nav">
+          <div className="nav-inner">
+            <a className="brand" onClick={() => go("home")} style={{ cursor: "pointer" }} data-screen-label="brand">
+              <MarkLogo />
+              <span>Rooting Local</span>
+            </a>
+            <div className="nav-links">
+              {NAV_MENU.map((item) =>
+            item.group ?
+            <NavDropdown key={item.label} item={item} route={route} go={go} /> :
+
+            <button
+              key={item.id}
+              className={"nav-link" + (route === item.id ? " active" : "")}
+              onClick={() => go(item.id)}>
+                  {item.label}
+                </button>
+            )}
+            </div>
+            <button className="nav-cta" onClick={() => go("tour")}>Follow the tour →</button>
+          </div>
+        </nav>
+
+        <main data-screen-label={route}>
+          <Page go={go} />
+        </main>
+
+        <footer className="footer">
+          <div className="container">
+            <div className="footer-grid">
+              <div>
+                <h3>Watershed regeneration is financially self-sustaining, systemically reinforcing, and replicable.</h3>
+              </div>
+              <div className="footer-col">
+                <h5>Explore</h5>
+                <ul>
+                  <li><a href="https://docs.google.com/document/d/1IYFQjEyCVTeM8Vp3amfGLg-7F6XqgbcASFnbBMaaDnE/edit?usp=sharing" target="_blank" rel="noopener noreferrer" style={{ cursor: "pointer" }}>Concept Note</a></li>
+                  <li><a href="https://docs.google.com/presentation/d/1CpFcKgN4GLd00SaSkwgrKiFV-qn70Z-1xt1Q9Q4l_x8/edit?usp=sharing" target="_blank" rel="noopener noreferrer" style={{ cursor: "pointer" }}>Slide Deck</a></li>
+                  <li><a href="https://docs.google.com/document/d/1W9xnvRZZxLeb1Fi51LSNGtFtRIUCmvdb/edit?usp=sharing&ouid=104833725664517269029&rtpof=true&sd=true" target="_blank" rel="noopener noreferrer" style={{ cursor: "pointer" }}>Program Proposal</a></li>
+                </ul>
+              </div>
+              <div className="footer-col">
+                <h5>Partnership inquiries</h5>
+                <ul>
+                  <li><a href="mailto:jarrod@earthregenerationalliance.com">jarrod@earthregenerationalliance.com</a></li>
+                  <li><a href="mailto:mandy@earthregenerationalliance.com">mandy@earthregenerationalliance.com</a></li>
+                </ul>
+              </div>
+            </div>
+            <div className="footer-bottom">
+              <span>© 2026 Rooting Local ·An Earth Regeneration Alliance Program</span>
+              <span>Fiscally sponsored by Savory Institute</span>
+            </div>
+          </div>
+        </footer>
+      </>);
+
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
