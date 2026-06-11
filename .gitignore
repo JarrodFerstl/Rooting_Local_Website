@@ -44,3 +44,9 @@ logs/
 .parcel-cache
 .next
 out
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example
